@@ -10,6 +10,30 @@ import {
   type LeadIntent,
 } from "@/lib/leads";
 
+declare global {
+  interface Window {
+    GPortalForm?: {
+      send(values: Record<string, string>, formName?: string): void;
+      tap(label: string, place?: string): void;
+      booked(label?: string): void;
+    };
+  }
+}
+
+// G Portal (GS Marketing): this form is sent by our own code, so it carries
+// data-gp-ignore and the lead is reported here, only after the send succeeded.
+function reportToGPortal(payload: Record<string, string>) {
+  try {
+    const values: Record<string, string> = {};
+    for (const [key, value] of Object.entries(payload)) {
+      if (key !== "fax" && value) values[key] = value;
+    }
+    window.GPortalForm?.send(values, "Lead form");
+  } catch {
+    // tracking must never affect the form
+  }
+}
+
 export function LeadForm({
   intent,
   compact = false,
@@ -74,6 +98,7 @@ export function LeadForm({
       const text = await netlify.text();
       const accepted = netlify.ok && !text.includes("data-netlify");
       if (accepted) {
+        reportToGPortal(payload);
         setDone("email");
         return;
       }
@@ -93,6 +118,7 @@ export function LeadForm({
         setServerError(data.error || "We could not send that just now.");
         return;
       }
+      reportToGPortal(payload);
       setDone(data.delivery);
     } catch {
       setServerError("We could not send that from this browser.");
@@ -116,7 +142,7 @@ export function LeadForm({
             </a>
           </div>
         ) : (
-          <form name="lead" method="POST" action="/__forms.html" data-netlify="true" data-netlify-honeypot="fax" onSubmit={onSubmit} noValidate className="relative">
+          <form data-gp-ignore name="lead" method="POST" action="/__forms.html" data-netlify="true" data-netlify-honeypot="fax" onSubmit={onSubmit} noValidate className="relative">
             <NetlifyFields intent={intent} />
             <p className="kicker">Get in touch</p>
             <div className="mt-4 space-y-3">
@@ -173,7 +199,7 @@ export function LeadForm({
             </a>
           </div>
         ) : (
-          <form name="lead" method="POST" action="/__forms.html" data-netlify="true" data-netlify-honeypot="fax" onSubmit={onSubmit} noValidate className="relative">
+          <form data-gp-ignore name="lead" method="POST" action="/__forms.html" data-netlify="true" data-netlify-honeypot="fax" onSubmit={onSubmit} noValidate className="relative">
             <NetlifyFields intent={intent} />
             <p className="flex items-center gap-3 text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-gold">
               <span className="h-px w-8 bg-gold" aria-hidden="true" />
@@ -243,7 +269,7 @@ export function LeadForm({
             </a>
           </div>
         ) : (
-          <form name="lead" method="POST" action="/__forms.html" data-netlify="true" data-netlify-honeypot="fax" onSubmit={onSubmit} noValidate className="relative">
+          <form data-gp-ignore name="lead" method="POST" action="/__forms.html" data-netlify="true" data-netlify-honeypot="fax" onSubmit={onSubmit} noValidate className="relative">
             <NetlifyFields intent={intent} />
             <div className="space-y-7">
               <StudioField id={`${base}-name`} label="Full name" name="name" autoComplete="name" error={errors.name} required />
@@ -299,7 +325,7 @@ export function LeadForm({
   }
 
   return (
-    <form name="lead" method="POST" action="/__forms.html" data-netlify="true" data-netlify-honeypot="fax" onSubmit={onSubmit} noValidate className="relative border border-sand border-t-2 border-t-gold bg-ivory p-6 md:p-8">
+    <form data-gp-ignore name="lead" method="POST" action="/__forms.html" data-netlify="true" data-netlify-honeypot="fax" onSubmit={onSubmit} noValidate className="relative border border-sand border-t-2 border-t-gold bg-ivory p-6 md:p-8">
       <NetlifyFields intent={intent} />
 
       {intent === "quote" && !compact ? (
