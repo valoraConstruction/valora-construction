@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import Script from "next/script";
 import { Cinzel, Cormorant_Garamond, Outfit } from "next/font/google";
 import { BackToTop } from "@/components/BackToTop";
 import { CallNow } from "@/components/CallNow";
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <Footer />
         <CallNow />
         <BackToTop />
+        <Script id="g-portal" src="https://portal.gsmarketingroup.com/api/portal/form?k=V8huXisaRJXiZEY1KuMb5RQj" strategy="afterInteractive" />
       </body>
     </html>
   );
